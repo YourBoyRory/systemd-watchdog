@@ -1,0 +1,36 @@
+#!/bin/bash
+
+FAILD_UNITS="/tmp/watchdog_current_failed_units"
+EMAIL_LIST="/etc/watchdog/email_list"
+COUNTER_FILE="/tmp/watchdog_degraded_count"
+
+FAIL_THRESHOLD=2
+REMINDER_HOUR=6
+
+last_failed_units=$(cat $FAILD_UNITS)
+systemctl --failed --no-pager --plain | tee $FAILD_UNITS
+counter=$(cat $COUNTER_FILE 2>/dev/null || echo 1); echo "Degraded for $counter hours"
+if [[ "$last_failed_units" != "$(cat $FAILD_UNITS)" && $counter -ge FAIL_THRESHOLD ]] ; then
+    if [[ "$(cat $EMAIL_LIST || echo "")" != "" ]]; then
+        mail -s "$1" $(cat $EMAIL_LIST) < $FAILD_UNITS
+        echo "Notified email list."
+    else
+        echo "Nobody is in $EMAIL_LIST"
+    fi
+else
+    if [[ $counter -ge $FAIL_THRESHOLD  ]]; then
+        # Just explains why it was skipped.
+        echo "Email already Sent. Next email in $((REMINDER_HOUR-$(($((counter-FAIL_THRESHOLD))%REMINDER_HOUR)))) hours."
+    else
+        # We are under the threshold, we havent sent an email yet.
+        # Clear last log so email sends next time
+        echo "$RANDOM" > $FAILD_UNITS
+    fi
+    echo "Skipping email..."
+fi
+((counter++)); echo $counter > $COUNTER_FILE
+if (( $(( counter - FAIL_THRESHOLD )) % REMINDER_HOUR == 0 )); then
+    # Clear last log so email sends again next time
+    echo "$RANDOM" > $FAILD_UNITS
+fi
+

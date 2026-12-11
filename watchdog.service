@@ -1,0 +1,6 @@
+Unit]
+Description=System Watchdog
+
+[Service]
+Type=oneshot
+ExecStart=/root/watchdog.sh

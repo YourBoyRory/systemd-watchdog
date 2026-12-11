@@ -1,0 +1,6 @@
+#!/bin/bash
+
+COUNTER_FILE="/tmp/watchdog_degraded_count"
+LOG_FILE="/tmp/watchdog_current_failed_units"
+echo 1 > $COUNTER_FILE
+echo "" > $LOG_FILE

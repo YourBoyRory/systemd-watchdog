@@ -1,0 +1,8 @@
+[Unit]
+Description=Run System Watchdog Every Hour
+
+[Timer]
+OnCalendar=hourly
+
+[Install]
+WantedBy=timers.target
